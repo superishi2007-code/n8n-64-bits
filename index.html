@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Support Dashboard</title>
+    <!-- SEO -->
+    <meta name="description" content="Premium customer support analytics dashboard with real-time data and dark theme.">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div id="app">
+        <!-- Header -->
+        <header class="dashboard-header glass">
+            <div class="header-left">
+                <i data-lucide="bar-chart-3" class="header-icon"></i>
+                <h1>Agentic Support Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div id="live-clock" class="clock-display">00:00:00</div>
+                <div class="refresh-status">
+                    <span id="refresh-timer">Refreshing in 30s</span>
+                    <button id="manual-refresh" class="btn-icon"><i data-lucide="refresh-cw"></i></button>
+                </div>
+                <button id="open-modal" class="btn-add">
+                    <i data-lucide="plus-circle"></i>
+                    New Ticket
+                </button>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <!-- KPI Cards Row -->
+            <section class="kpi-grid">
+                <div class="kpi-card glass" id="total-tickets-card">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Total Tickets</span>
+                        <i data-lucide="ticket" class="kpi-icon"></i>
+                    </div>
+                    <div class="kpi-value" id="total-tickets">-</div>
+                    <div class="kpi-trend neutral">Overall count</div>
+                </div>
+                <div class="kpi-card glass" id="auto-resolved-card">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Auto Resolved</span>
+                        <i data-lucide="zap" class="kpi-icon accent-green"></i>
+                    </div>
+                    <div class="kpi-value accent-green" id="auto-resolved">-</div>
+                    <div class="kpi-trend positive" id="auto-res-rate">-</div>
+                </div>
+                <div class="kpi-card glass" id="escalated-card">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Escalated</span>
+                        <i data-lucide="alert-circle" class="kpi-icon accent-red"></i>
+                    </div>
+                    <div class="kpi-value accent-red" id="escalated">-</div>
+                    <div class="kpi-trend negative" id="escalation-rate">-</div>
+                </div>
+                <div class="kpi-card glass" id="resolution-rate-card">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Resolution Rate</span>
+                        <i data-lucide="check-circle" class="kpi-icon accent-yellow"></i>
+                    </div>
+                    <div class="kpi-value accent-yellow" id="overall-res-rate">-%</div>
+                    <div class="kpi-trend warning">Target: 80%</div>
+                </div>
+                <div class="kpi-card glass" id="today-tickets-card">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Today's Tickets</span>
+                        <i data-lucide="calendar" class="kpi-icon"></i>
+                    </div>
+                    <div class="kpi-value" id="today-tickets">-</div>
+                    <div class="kpi-trend">Active now</div>
+                </div>
+            </section>
+
+            <!-- Charts First Row: Sentiment, Category, Urgency -->
+            <section class="charts-row">
+                <div class="chart-container glass">
+                    <h3>Sentiment Analysis</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container glass">
+                    <h3>Category Breakdown</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container glass">
+                    <h3>Urgency Distribution</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="urgencyChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Trend Line Chart -->
+            <section class="full-width-chart glass">
+                <h3>7-Day Ticket Trend</h3>
+                <div class="canvas-wrapper trend-canvas">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Recent Tickets Table -->
+            <section class="table-section glass">
+                <div class="table-header">
+                    <h3>Recent 10 Tickets</h3>
+                    <div class="table-actions">
+                        <span id="data-source-badge" class="badge">Live Data</span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="ticketsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Time</th>
+                                <th>Category</th>
+                                <th>Sentiment</th>
+                                <th>Urgency</th>
+                                <th>Escalated</th>
+                                <th>Resolution</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketsBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <footer class="dashboard-footer">
+            <p>&copy; 2026 Agentic Support Studio • System Operational</p>
+        </footer>
+
+        <!-- Create Ticket Modal -->
+        <div id="ticket-modal" class="modal-overlay">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <h2>Create New Ticket</h2>
+                    <button id="close-modal" class="btn-icon"><i data-lucide="x"></i></button>
+                </div>
+                <form id="ticket-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="ticket-category" class="form-input" required>
+                                <option value="technical">Technical</option>
+                                <option value="billing">Billing</option>
+                                <option value="general">General</option>
+                                <option value="complaint">Complaint</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Urgency</label>
+                            <select id="ticket-urgency" class="form-input" required>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sentiment</label>
+                            <select id="ticket-sentiment" class="form-input" required>
+                                <option value="Positive">Positive</option>
+                                <option value="Neutral" selected>Neutral</option>
+                                <option value="Negative">Negative</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Resolution Type</label>
+                            <select id="ticket-resolution" class="form-input" required>
+                                <option value="auto_resolved">Auto Resolved</option>
+                                <option value="escalated_to_human">Escalate to Human</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="ticket-escalated">
+                            <span>Escalate this ticket immediately</span>
+                        </label>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" id="cancel-ticket" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" id="submit-ticket" class="btn btn-primary">Create Ticket</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast (for errors) -->
+    <div id="notification" class="notification hidden"></div>
+
+    <script src="app.js"></script>
+    <script>
+        // Init Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

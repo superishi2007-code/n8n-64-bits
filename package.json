@@ -1,0 +1,12 @@
+{
+  "name": "agentic-support-dashboard",
+  "version": "1.0.0",
+  "description": "Premium customer support analytics dashboard",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
